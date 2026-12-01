@@ -41,15 +41,7 @@
     },
     "hoursLine": "Open Mon–Thu 8:30–5 · Fri 8:30–4",
     "banner": null,
-    "closings": [
-      {
-        "date": "2026-11-27",
-        "allDay": true,
-        "openAt": null,
-        "closeAt": null,
-        "reason": "Thanksgiving"
-      }
-    ],
+    "closings": [],
     "jobs": [],
     "insurance": {
       "intro": "Plans change, so have your insurance card or plan information handy when you call. **Not every plan has a card.** We'll do our best to check your coverage before your visit.",
@@ -183,6 +175,6 @@
         "end": "12-31"
       }
     ],
-    "updatedAt": "2026-11-28T03:28:42.212729Z"
+    "updatedAt": "2026-12-01T06:20:21.668975Z"
   }
 }
