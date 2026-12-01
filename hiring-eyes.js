@@ -701,8 +701,9 @@
     // ms: how long the shake takes (slower further right: star 1 a quick "no", star 3 a slow, unsure one)
     function shakeNo(ms) {
       ms = ms || 760;
-      var turn = [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }];
-      var eyes = [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }];
+      // ONE "no" (John): left, right, back to center (same as the review card's holiday guy in index.html)
+      var turn = [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }];
+      var eyes = [{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }];
       box.querySelector('svg').animate(turn, { duration: ms, easing: 'ease-in-out' });
       var open = box.querySelector('.he-open'); if (open) open.animate(eyes, { duration: ms, easing: 'ease-in-out' });
     }
