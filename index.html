@@ -660,8 +660,8 @@
   function nodYes() {   // head tips down and back up, twice; eyes dip a little further, like looking down
     moveGuy([[0, 0], [0, 6], [0, -1], [0, 6], [0, 0]], [[0, 0], [0, 3], [0, 0], [0, 3], [0, 0]], 900);
   }
-  function shakeNo(ms) {  // head turns side to side; eyes swing with it (ms: slower further right)
-    var t = [[0, 0], [-5, 0], [5, 0], [-4, 0], [3, 0], [0, 0]];
+  function shakeNo(ms) {  // ONE "no" (John): head turns left, right, back to center; eyes swing with it (ms: slower further right)
+    var t = [[0, 0], [-5, 0], [5, 0], [0, 0]];
     moveGuy(t, t, ms || 760);
   }
   var SHAKE_MS = [650, 1000, 1400];   // the "no" shake on stars 1, 2, 3
