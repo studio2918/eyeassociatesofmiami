@@ -1033,6 +1033,14 @@ details.fold.tile:has(.eyes-perch) { position: relative; }
 .topic-alert * + .topic-alert-h { padding-top: 18px; border-top: 4px solid var(--sky-line); border-radius: 16px 16px 0 0; }
 .topic-alert * + .topic-alert-h ~ ul li::marker { color: var(--sky-ink); }
 .topic-alert > :last-child { padding-bottom: 18px; border-radius: 0 0 16px 16px; }
+/* Calmer urgent box (Dr. Gray: the solid maroon felt overpowering): white panels with a thin outline and a
+   colored top edge instead of filled backgrounds. */
+.topic-body .topic-alert > *, .topic-body .topic-alert * + .topic-alert-h, .topic-body .topic-alert * + .topic-alert-h ~ * {
+  background: var(--card); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.topic-alert > :first-child { border-top-width: 3px; }
+.topic-alert * + .topic-alert-h { border-top-width: 3px; }
+.topic-body .topic-alert > p:has(+ .topic-alert-h), .topic-alert > :last-child { border-bottom: 1px solid var(--line); }
+.topic-body .topic-alert { margin-top: 28px; }
 /* highlighted box inside a page (e.g. daily disposables on Contact lenses) */
 .topic-callout { background: var(--sky); border-radius: 14px; padding: 16px 20px; margin: 18px 0; }
 .topic-callout p { color: var(--ink); margin: 0; }
