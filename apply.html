@@ -115,6 +115,14 @@
             <input name="resume" id="apply-resume" data-field="resume" type="file" accept=".pdf,.doc,.docx" required aria-describedby="apply-resume-err">
             <p class="field-err" id="apply-resume-err"></p>
           </div>
+          <fieldset class="field">
+            <legend>Do you consent to a background check upon request?</legend>
+            <div class="choices">
+              <label class="choice"><input type="checkbox" name="backgroundCheck" value="yes" data-field="backgroundCheck" aria-describedby="apply-backgroundCheck-note apply-backgroundCheck-err"> Yes</label>
+            </div>
+            <p class="fine" id="apply-backgroundCheck-note">If we ask, we'll give you a separate form to read and sign first.</p>
+            <p class="field-err" id="apply-backgroundCheck-err"></p>
+          </fieldset>
           <!-- spam trap: real people never see or fill this -->
           <div class="trap" aria-hidden="true"><label for="apply-gotcha">Leave blank</label> <input name="_gotcha" id="apply-gotcha" tabindex="-1" autocomplete="off"></div>
           <p class="fine">Please don't include your Social Security number or any medical information.</p>
@@ -156,7 +164,7 @@
 <script src="hours.js?v=19"></script>
 <script src="header-bar.js?v=1" defer></script>
 <script src="format.js?v=1"></script>
-<script type="module" src="apply.js?v=3"></script>
+<script type="module" src="apply.js?v=4"></script>
 <script src="careers.js?v=21"></script>
 
 <!-- Phones only: call + directions always one tap away -->

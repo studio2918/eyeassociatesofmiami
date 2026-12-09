@@ -535,6 +535,8 @@ export function mailtoHref(email) {
 }
 
 export function experienceText(v) { return v === 'yes' ? 'Yes' : v === 'no' ? 'No' : 'Not answered'; }
+// "Do you consent to a background check upon request?" (one Yes box on the form; added 2026-12-09)
+export function backgroundCheckText(v) { return v === 'yes' ? 'Yes' : 'Not answered'; }
 
 // ---- change log / recently removed ----
 

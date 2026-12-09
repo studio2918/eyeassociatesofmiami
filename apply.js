@@ -14,7 +14,7 @@ export const MAX_BYTES = 5_242_880;
 const OK_EXT = /\.(pdf|doc|docx)$/i;
 const REQUIRED = ['position', 'name', 'phone', 'email'];
 const OPTIONAL = ['start', 'experience', 'experienceDetail', 'availability', 'message'];
-const ORDER = ['position', 'name', 'phone', 'email', 'start', 'experience', 'experienceDetail', 'availability', 'message', 'resume'];
+const ORDER = ['position', 'name', 'phone', 'email', 'start', 'experience', 'experienceDetail', 'availability', 'message', 'backgroundCheck', 'resume'];
 
 export const MESSAGES = {
   position: 'Please choose a position.',
@@ -22,6 +22,7 @@ export const MESSAGES = {
   phone: 'Please enter a phone number with area code.',
   email: 'Please enter a valid email address.',
   experience: 'Please choose Yes or No.',
+  backgroundCheck: 'Please tick Yes, or leave the box empty.',
   tooLong: 'Please shorten this answer.',
   resume: 'Please upload a PDF or Word file (up to 5 MB).',
   resumeMissing: 'Please attach your résumé (PDF or Word file, up to 5 MB).',
@@ -52,6 +53,9 @@ export function buildPayload(form, fileKey) {
   const p = {};
   for (const f of REQUIRED) p[f] = val(form, f);
   for (const f of OPTIONAL) { const v = val(form, f); if (v) p[f] = v; }
+  // background check: one "Yes" box (a checkbox's value is "yes" even when unticked, so go by .checked)
+  const bg = form.elements.backgroundCheck;
+  if (bg && bg.checked) p.backgroundCheck = 'yes';
   p.fileKey = fileKey;
   p._gotcha = (form.elements._gotcha && form.elements._gotcha.value) || '';
   return p;

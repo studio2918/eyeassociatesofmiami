@@ -6,7 +6,7 @@
 // done here, not with ?q=, so names stay out of request URLs.
 import {
   APP_STATUSES, sortApplications, filterApplications, applicationPositions, applicationDate,
-  telHref, mailtoHref, experienceText, safeResumeUrl, showsTold, noteAuthor, canChangeNote,
+  telHref, mailtoHref, experienceText, backgroundCheckText, safeResumeUrl, showsTold, noteAuthor, canChangeNote,
   APP_STEPS, APP_OUTCOMES, phoneText, noteWhen,
 } from '../model.js';
 import { adminNames } from '../config.js';
@@ -197,7 +197,9 @@ export async function render(root, ctx) {
           answer('Eye-care or medical office experience?', a.experience ? experienceText(a.experience) : ''),
           a.experience === 'yes' || (a.experienceDetail && a.experienceDetail.trim()) ? answer('Tell us about it', a.experienceDetail) : null,
           answer('What hours / days can you work?', a.availability),
-          answer('Anything you’d like us to know?', a.message))),
+          answer('Anything you’d like us to know?', a.message),
+          // older applications (before the question existed) carry no answer: leave the row off
+          'backgroundCheck' in a ? answer('Consent to a background check upon request?', backgroundCheckText(a.backgroundCheck)) : null)),
       box,
       h('div', { class: 'more' },
         h('button', { type: 'button', class: 'btn danger-ghost small', onclick: remove }, 'Delete')));
