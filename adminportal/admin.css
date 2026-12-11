@@ -126,6 +126,8 @@ main { max-width: 1040px; margin: 0 auto; padding: 20px calc(16px + var(--sar)) 
 .signin { max-width: 420px; margin: 8vh auto 0; text-align: center; }
 .signin img { width: 200px; max-width: 70%; height: auto; margin: 0 auto 12px; display: block; }
 .signin p { margin: 0 0 20px; }
+.signin .keep { justify-content: center; font-weight: 600; margin: 0 0 4px; }
+.signin .keep-note { font-size: 14px; margin: 0 0 16px; }
 .error { color: var(--danger); font-weight: 600; }
 .notice { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; }
 

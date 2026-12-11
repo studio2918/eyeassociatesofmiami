@@ -1,5 +1,5 @@
 // Admin shell: sign-in gate, hash router, tab bars, menu, service worker.
-import { handleRedirect, isSignedIn, signIn, signOut, signedInEmail, resetRedirect, currentToken, role } from './auth.js';
+import { handleRedirect, isSignedIn, signIn, signOut, signedInEmail, resetRedirect, currentToken, role, keepPreference, UNREACHABLE } from './auth.js';
 import { canSee } from './roles.js';
 import * as api from './api.js';
 import * as ui from './ui.js';
@@ -23,13 +23,29 @@ function showSignedOut(error) {
     h('h1', {}, 'Website admin'),
     h('p', { class: 'soft' }, 'Change banners, closings, hours, insurance and jobs on the website.'),
     error ? h('p', { class: 'error', role: 'alert' }, error) : null,
+    h('label', { class: 'check keep' },
+      h('input', { type: 'checkbox', id: 'keepSignedIn', checked: keepPreference() }),
+      'Keep me signed in on this device'),
+    h('p', { class: 'soft keep-note' }, 'You stay signed in for up to 30 days. Uncheck this on a shared computer.'),
     h('button', { type: 'button', class: 'btn wide', id: 'signInBtn', onclick: onSignIn }, 'Sign in')));
+}
+
+// Still signed in, but the connection dropped (common when an iPhone app has just been opened).
+function showUnreachable() {
+  const { h } = ui;
+  main.replaceChildren(h('section', { class: 'card signin' },
+    h('img', { src: '../img/logo-header-clear.png', alt: '', width: '200', height: '78' }),
+    h('h1', {}, 'Website admin'),
+    h('p', { role: 'alert' }, UNREACHABLE),
+    h('button', { type: 'button', class: 'btn wide', id: 'tryAgainBtn', onclick: () => location.reload() }, 'Try again')));
 }
 
 async function onSignIn(e) {
   const btn = e.currentTarget;
   btn.disabled = true;
-  try { await signIn(location.hash || '#banners'); } catch {
+  const box = document.getElementById('keepSignedIn');
+  const keep = box ? box.checked : keepPreference();
+  try { await signIn(location.hash || '#banners', { keep }); } catch {
     btn.disabled = false;
     ui.toast('Could not start sign-in. Please try again.');
   }
@@ -48,7 +64,7 @@ function showNoRole() {
   main.replaceChildren(ui.noRoleCard(signedInEmail(), async () => {
     const tok = await currentToken({ force: true }).catch(() => undefined);
     if (tok === null) return showSignedOut('Please sign in again.');
-    if (tok === undefined) { ui.toast("Couldn't reach the sign-in service. Check your connection and try again."); return; }
+    if (tok === undefined) { ui.toast(UNREACHABLE); return; }
     if (role()) { route(); return; }
     ui.toast('Still no access. Ask Dr. Gray to add you.');
   }, () => signOut()));
@@ -127,7 +143,7 @@ async function start() {
   // The role lives in the ID token: get a current one before choosing tabs (a new tab has only the refresh token).
   let tok;
   try { tok = await currentToken(); } catch {
-    showSignedOut("Couldn't reach the sign-in service. Check your connection and try again.");
+    showUnreachable(); // still signed in: never send them through sign-in for a bad connection
     return;
   }
   if (!tok) return showSignedOut(r.error || 'Please sign in again.');

@@ -1,5 +1,7 @@
 // Cognito hosted sign-in: authorization code + PKCE (S256), public client.
-// ID token (60 min) + expiry live in sessionStorage; the 30-day refresh token in localStorage.
+// ID token (60 min) + expiry live in sessionStorage. The refresh token (30 days) lives in
+// localStorage when the person ticked "Keep me signed in", else in sessionStorage (gone when the
+// app or tab is closed). The authenticator code is only asked for at a real sign-in.
 // PKCE data lives in localStorage (eaom_admin_pkce:<state>, 10-minute life) because iOS can evict
 // the web view, and its sessionStorage, while the user is in their authenticator app.
 // The API wants the ID token (it carries the email claim).
@@ -13,8 +15,11 @@ const EXP = 'eaom_admin_exp';
 const PKCE_PREFIX = 'eaom_admin_pkce:';
 const PKCE_MAX_MS = 10 * 60 * 1000;
 const SIGNED_IN_AT = 'eaom_admin_signed_in_at';
+const KEEP = 'eaom_admin_keep'; // last "Keep me signed in" choice on this device: '1' | '0'
 const LOOP_MS = 60 * 1000;
 const EARLY_MS = 2 * 60 * 1000; // refresh when less than 2 minutes remain
+
+export const UNREACHABLE = "Couldn't reach the sign-in service. Check your connection and try again.";
 
 let inflight = null;
 let redirecting = null; // one sign-in redirect per page load
@@ -78,7 +83,13 @@ export function clearTokens() {
   del(sessionStorage, ID);
   del(sessionStorage, EXP);
   del(localStorage, RT);
+  del(sessionStorage, RT);
 }
+
+// "Keep me signed in" box: ticked unless this device last chose not to.
+export function keepPreference() { return get(localStorage, KEEP) !== '0'; }
+
+function refreshToken() { return get(localStorage, RT) || get(sessionStorage, RT); }
 
 function claims(jwt) {
   try {
@@ -104,11 +115,15 @@ export function role() {
   return id ? roleOf(claims(id)['cognito:groups']) : null;
 }
 
-function store(tok) {
+// keep: where a NEW refresh token goes (a refresh response carries none, so it stays put).
+function store(tok, keep) {
   const exp = tok.expires_in ? Date.now() + tok.expires_in * 1000 : jwtExpMs(tok.id_token) || Date.now();
   set(sessionStorage, ID, tok.id_token);
   set(sessionStorage, EXP, String(exp));
-  if (tok.refresh_token) set(localStorage, RT, tok.refresh_token);
+  if (tok.refresh_token) {
+    del(keep ? sessionStorage : localStorage, RT);
+    set(keep ? localStorage : sessionStorage, RT, tok.refresh_token);
+  }
 }
 
 async function tokenRequest(params) {
@@ -120,14 +135,14 @@ async function tokenRequest(params) {
       body: new URLSearchParams(params).toString(),
     });
   } catch {
-    throw new Error("Couldn't reach the sign-in service. Check your connection and try again.");
+    throw new Error(UNREACHABLE);
   }
   const body = await res.json().catch(() => ({}));
   return { ok: res.ok && !!body.id_token, status: res.status, body };
 }
 
 export function isSignedIn() {
-  return !!(get(localStorage, RT) || validIdToken());
+  return !!(refreshToken() || validIdToken());
 }
 
 function validIdToken() {
@@ -137,15 +152,17 @@ function validIdToken() {
 }
 
 async function refresh() {
-  const rt = get(localStorage, RT);
+  const rt = refreshToken();
   if (!rt) { clearTokens(); return null; }
   const r = await tokenRequest({ grant_type: 'refresh_token', client_id: clientId, refresh_token: rt });
   if (!r.ok) {
-    // 400 invalid_grant = expired/revoked refresh token. Any other failure: also start over.
+    // 400/401 = expired or revoked refresh token: sign in again. Anything else (429, 5xx, a wifi
+    // login page) is temporary: keep the sign-in and let the caller try again.
+    if (r.status !== 400 && r.status !== 401) throw new Error(UNREACHABLE);
     clearTokens();
     return null;
   }
-  store(r.body);
+  store(r.body, !!get(localStorage, RT)); // a rotated refresh token stays where the old one was
   return r.body.id_token;
 }
 
@@ -160,18 +177,22 @@ export async function currentToken({ force = false } = {}) {
   return inflight;
 }
 
-export function signIn(returnHash = location.hash) {
+// keep: the "Keep me signed in" box (remembered on this device for next time). Callers that
+// don't pass it (the automatic re-sign-in after a 401) use this device's last choice.
+export function signIn(returnHash = location.hash, { keep } = {}) {
   if (!redirecting) {
-    redirecting = startSignIn(returnHash).catch((e) => { redirecting = null; throw e; });
+    if (typeof keep === 'boolean') set(localStorage, KEEP, keep ? '1' : '0');
+    else keep = keepPreference();
+    redirecting = startSignIn(returnHash, keep).catch((e) => { redirecting = null; throw e; });
   }
   return redirecting;
 }
 
-async function startSignIn(returnHash) {
+async function startSignIn(returnHash, keep) {
   cleanPkce();
   const verifier = randomString(48); // 64 chars
   const state = randomString(24);
-  set(localStorage, PKCE_PREFIX + state, JSON.stringify({ verifier, state, hash: returnHash || '', createdAt: Date.now() }));
+  set(localStorage, PKCE_PREFIX + state, JSON.stringify({ verifier, state, hash: returnHash || '', keep: !!keep, createdAt: Date.now() }));
   const q = new URLSearchParams({
     response_type: 'code',
     client_id: clientId,
@@ -216,13 +237,13 @@ export async function handleRedirect() {
     code_verifier: saved.verifier,
   });
   if (!r.ok) return { signedIn: false, error: 'Sign-in did not finish. Please try again.' };
-  store(r.body);
+  store(r.body, typeof saved.keep === 'boolean' ? saved.keep : keepPreference());
   set(sessionStorage, SIGNED_IN_AT, String(Date.now()));
   return { signedIn: true, hash };
 }
 
 export async function signOut() {
-  const rt = get(localStorage, RT);
+  const rt = refreshToken();
   if (rt) {
     try {
       await fetch(authDomain + '/oauth2/revoke', {
