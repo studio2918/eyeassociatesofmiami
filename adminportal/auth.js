@@ -1,5 +1,5 @@
 // Cognito hosted sign-in: authorization code + PKCE (S256), public client.
-// ID token (60 min) + expiry live in sessionStorage. The refresh token (30 days) lives in
+// ID token (60 min) + expiry live in sessionStorage. The refresh token (one year) lives in
 // localStorage when the person ticked "Keep me signed in", else in sessionStorage (gone when the
 // app or tab is closed). The authenticator code is only asked for at a real sign-in.
 // PKCE data lives in localStorage (eaom_admin_pkce:<state>, 10-minute life) because iOS can evict

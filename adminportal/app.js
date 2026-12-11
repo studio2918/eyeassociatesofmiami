@@ -26,7 +26,7 @@ function showSignedOut(error) {
     h('label', { class: 'check keep' },
       h('input', { type: 'checkbox', id: 'keepSignedIn', checked: keepPreference() }),
       'Keep me signed in on this device'),
-    h('p', { class: 'soft keep-note' }, 'You stay signed in for up to 30 days. Uncheck this on a shared computer.'),
+    h('p', { class: 'soft keep-note' }, 'You stay signed in for up to a year. Uncheck this on a shared computer.'),
     h('button', { type: 'button', class: 'btn wide', id: 'signInBtn', onclick: onSignIn }, 'Sign in')));
 }
 
