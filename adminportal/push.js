@@ -113,7 +113,7 @@ export function keyToBytes(b64url) {
 
 export function testResultText(res) {
   const n = Number(res && res.sent) || 0;
-  if (!n) return 'Nothing was sent. Turn on reminders on this phone first, then try again.';
+  if (!n) return 'Nothing was sent. Turn on notifications on this phone first, then try again.';
   return n === 1 ? 'Test sent. It should arrive in a few seconds.' : `Test sent to ${n} devices. It should arrive in a few seconds.`;
 }
 

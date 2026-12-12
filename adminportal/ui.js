@@ -18,7 +18,7 @@ export const MENU = [
   { id: 'doctors', label: 'Doctors' },
   { id: 'applications', label: 'Applications' },
   { id: 'changes', label: 'Change log' },
-  { id: 'reminders', label: 'Reminders' },
+  { id: 'reminders', label: 'Notifications' },
   { id: 'people', label: 'People' },
 ];
 

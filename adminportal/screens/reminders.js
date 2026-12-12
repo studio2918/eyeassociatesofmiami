@@ -18,7 +18,7 @@ export async function render(root, ctx) {
   const questions = h('div');
   const holidays = h('div');
   root.replaceChildren(
-    h('div', { class: 'screen-head' }, h('h1', {}, 'Reminders')),
+    h('div', { class: 'screen-head' }, h('h1', {}, 'Notifications')),
     phone,
     h('h2', { class: 'group' }, 'Upcoming holiday questions'),
     questions,
@@ -63,15 +63,15 @@ export async function render(root, ctx) {
     if (d.state === 'loading') { phone.replaceChildren(head('This phone'), h('p', { class: 'soft' }, 'Checking this phone…')); return; }
     if (d.state === 'install') {
       phone.replaceChildren(head('Add to Home Screen first'),
-        h('p', {}, 'On iPhone, reminders only work from the installed app (iOS 16.4 or newer).'),
+        h('p', {}, 'On iPhone, notifications only work from the installed app (iOS 16.4 or newer).'),
         h('ol', { class: 'steps' },
           h('li', {}, 'In Safari, tap the Share button (the square with an arrow).'),
           h('li', {}, 'Tap Add to Home Screen, then Add.'),
-          h('li', {}, 'Open EAOM Admin from the new icon on your Home Screen, then Menu → Reminders.')));
+          h('li', {}, 'Open EAOM Admin from the new icon on your Home Screen, then Menu → Notifications.')));
       return;
     }
     if (d.state === 'unsupported') {
-      phone.replaceChildren(head('Reminders can’t work in this browser'),
+      phone.replaceChildren(head('Notifications can’t work in this browser'),
         h('p', {}, 'On iPhone, use Safari (iOS 16.4 or newer), add this page to your Home Screen and open it from the icon.'),
         h('p', { class: 'soft' }, 'On a computer, use a recent Chrome, Edge, Firefox or Safari.'));
       return;
@@ -88,11 +88,11 @@ export async function render(root, ctx) {
       return;
     }
     if (d.state === 'off') {
-      const on = h('button', { type: 'button', class: 'btn wide' }, 'Turn on reminders on this phone');
+      const on = h('button', { type: 'button', class: 'btn wide' }, 'Turn on notifications on this phone');
       on.addEventListener('click', () => {
         if (busy) return;
         const kinds = chosen();
-        if (!kinds.length) { box.replaceChildren(h('p', { class: 'error', role: 'alert' }, 'Choose at least one reminder.')); return; }
+        if (!kinds.length) { box.replaceChildren(h('p', { class: 'error', role: 'alert' }, 'Choose at least one notification.')); return; }
         busy = true;
         on.disabled = true;
         box.replaceChildren(h('p', { class: 'checking' }, 'Turning on…'));
@@ -100,17 +100,17 @@ export async function render(root, ctx) {
         push.turnOn({ api, role, kinds, win }).then((r) => {
           busy = false;
           paintPhone(r);
-          if (r.state === 'on') ui.toast('Reminders are on for this phone.');
-          if (r.state === 'off') ui.toast('Notifications weren’t allowed, so reminders are still off.');
+          if (r.state === 'on') ui.toast('Notifications are on for this phone.');
+          if (r.state === 'off') ui.toast('Notifications weren’t allowed, so they’re still off.');
         }, (err) => {
           busy = false;
           on.disabled = false;
-          box.replaceChildren(...failed(err, 'Couldn’t turn on reminders.'));
+          box.replaceChildren(...failed(err, 'Couldn’t turn on notifications.'));
         });
       });
       const start = push.startKinds(role);
       phone.replaceChildren(head('This phone'),
-        h('p', { class: 'phone-state' }, 'Reminders are off on this phone.'),
+        h('p', { class: 'phone-state' }, 'Notifications are off on this phone.'),
         h('p', { class: 'soft' }, 'Choose what to get:'),
         kindList(start),
         on, box);
@@ -118,7 +118,7 @@ export async function render(root, ctx) {
     }
     // on
     const testBtn = h('button', { type: 'button', class: 'btn' }, 'Send me a test');
-    const offBtn = h('button', { type: 'button', class: 'btn ghost' }, 'Turn off reminders on this phone');
+    const offBtn = h('button', { type: 'button', class: 'btn ghost' }, 'Turn off notifications on this phone');
     async function change(e) {
       if (busy) { e.target.checked = !e.target.checked; return; }
       busy = true;
@@ -127,7 +127,7 @@ export async function render(root, ctx) {
       try {
         const r = await push.setKinds({ api, role, kinds: chosen(), win });
         busy = false;
-        if (r.state === 'off') { paintPhone(r); ui.toast('All reminders are off on this phone.'); return; }
+        if (r.state === 'off') { paintPhone(r); ui.toast('All notifications are off on this phone.'); return; }
         device = r;
         boxes.forEach((x) => { x.disabled = false; });
         ui.toast('Saved.');
@@ -149,20 +149,20 @@ export async function render(root, ctx) {
     });
     offBtn.addEventListener('click', async () => {
       if (busy) return;
-      if (!(await ui.confirmDialog('Turn off all reminders on this phone?', { ok: 'Turn off' }))) return;
+      if (!(await ui.confirmDialog('Turn off all notifications on this phone?', { ok: 'Turn off' }))) return;
       busy = true;
       offBtn.disabled = true;
       try {
         paintPhone(await push.turnOff({ api, role, win }));
-        ui.toast('Reminders are off on this phone.');
+        ui.toast('Notifications are off on this phone.');
       } catch (err) {
         offBtn.disabled = false;
-        box.replaceChildren(...failed(err, 'Couldn’t turn reminders off.'));
+        box.replaceChildren(...failed(err, 'Couldn’t turn notifications off.'));
       }
       busy = false;
     });
     phone.replaceChildren(head('This phone'),
-      h('p', { class: 'phone-state on' }, 'Reminders are on for this phone.'),
+      h('p', { class: 'phone-state on' }, 'Notifications are on for this phone.'),
       kindList(d.kinds, change),
       h('div', { class: 'stack' }, testBtn, offBtn),
       box);
