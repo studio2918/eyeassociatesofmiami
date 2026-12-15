@@ -152,12 +152,12 @@ export async function render(root, ctx) {
     // pay offered ($ per hour) and "We let them know"
     // two pay offers (dollars per hour): the first offer and a second one (a counter or a raise)
     function payBox(field, label) {
-      const input = h('input', { type: 'number', id: `app_${field}`, min: '0.01', max: '500', step: '0.01', inputmode: 'decimal', placeholder: '17.50', 'aria-label': `${label}, dollars per hour` });
+      const input = h('input', { type: 'number', id: `app_${field}`, min: '0.01', max: '500', step: '0.01', inputmode: 'decimal', placeholder: '14.00', 'aria-label': `${label}, dollars per hour` });
       const msg = h('p', { class: 'saved-state', 'aria-live': 'polite' });
       const row = h('div', { class: 'pay-row' }, h('span', { class: 'pay-lab' }, label), h('label', { class: 'money' }, h('span', {}, '$'), input, h('span', {}, '/hr')), msg);
       input.addEventListener('change', () => {
         const raw = input.value.trim(), v = raw === '' ? null : Number(raw);
-        if (v !== null && !(v > 0 && v <= 500)) { msg.textContent = 'Enter dollars per hour, like 17.50.'; return; }
+        if (v !== null && !(v > 0 && v <= 500)) { msg.textContent = 'Enter dollars per hour, like 14.00.'; return; }
         msg.textContent = 'Saving…';
         save({ [field]: v }).then((ok) => { if (ok) msg.textContent = 'Saved.'; });
       });
