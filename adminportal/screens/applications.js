@@ -368,8 +368,23 @@ export async function render(root, ctx) {
       setHash(listHash);
       if (current === me) current = null;
     }
+    // Typing in a note, an open note edit or a pay box: don't change anything under them.
+    const busy = () => stale || !!notes.value.trim() || !!noteList.querySelector('textarea') || payField.contains(document.activeElement);
     const me = {
-      id: a.id, close,
+      id: a.id, close, busy,
+      refresh() { // after any save already on its way
+        const run = chain.then(async () => {
+          const fresh = await api.get(path(a.id));
+          if (busy() || pendingStatus !== a.status || fresh.version === a.version) return;
+          a = fresh;
+          pendingStatus = a.status;
+          statusMsg.textContent = '';
+          showStatus();
+          paintExtras();
+        }).catch(() => { /* offline or removed: the next tap says so */ });
+        chain = run;
+        return run;
+      },
       kept(text) { notesField.after(ui.keptText(text, () => { notes.value = text; notes.dispatchEvent(new Event('input')); })); },
     };
     current = me;
@@ -404,6 +419,18 @@ export async function render(root, ctx) {
   }
   const part = route.parts[0];
   if (part) openDetail(part);
+  // Back on this screen: show what was marked meanwhile on another phone or computer. Left alone while
+  // someone is typing here; saving over someone else's change still asks first (StaleError).
+  ui.onReturn(async () => {
+    if (current && current.busy()) return;
+    const r = await api.get(`/admin/applications?view=${view}`);
+    if (!root.isConnected) return;
+    const next = sortApplications((r && r.items) || []);
+    ui.setAppsBadge(r && r.newCount);
+    ui.setIconBadge(r && r.newCount);
+    if (JSON.stringify(next) !== JSON.stringify(items)) { items = next; paintList(); }
+    if (current) await current.refresh();
+  }, () => root.isConnected);
 }
 
 function setHash(hash) {

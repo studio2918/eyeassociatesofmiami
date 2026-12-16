@@ -152,6 +152,13 @@ async function start() {
   route().then(() => {
     if (parseHash(location.hash).screen !== 'applications' && canSee(role(), 'applications')) ui.refreshAppsBadge(api);
   });
+  // Someone else may have marked one meanwhile: keep the count right (the Applications screen does its own).
+  ui.onReturn(async () => {
+    if (!isSignedIn() || parseHash(location.hash).screen === 'applications' || !canSee(role(), 'applications')) return;
+    const res = await api.get('/admin/applications?view=current');
+    ui.setAppsBadge(res && res.newCount);
+    ui.setIconBadge(res && res.newCount);
+  });
   if (r.error) ui.toast(r.error); // e.g. an old ?code= reopened from history; still signed in
 }
 

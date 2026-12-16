@@ -333,6 +333,26 @@ export function setIconBadge(n) {
   (n > 0 ? nav.setAppBadge(n) : nav.clearAppBadge()).catch(() => {});
 }
 
+// Runs fn when the person comes back to the app (phone woken, tab or window picked again), at most once
+// every 3 seconds and never twice at a time. Stops by itself once alive() is false.
+export function onReturn(fn, alive = () => true) {
+  let last = 0, busy = false;
+  async function go() {
+    if (!alive()) { stop(); return; }
+    if (document.visibilityState === 'hidden' || busy || Date.now() - last < 3000) return;
+    busy = true;
+    last = Date.now();
+    try { await fn(); } catch { /* offline: keep what is on screen */ } finally { busy = false; }
+  }
+  function stop() {
+    document.removeEventListener('visibilitychange', go);
+    removeEventListener('focus', go);
+  }
+  document.addEventListener('visibilitychange', go);
+  addEventListener('focus', go);
+  return stop;
+}
+
 // Fetches the count quietly; any failure (offline, no access) just hides the badge.
 export async function refreshAppsBadge(api) {
   try {
