@@ -3,8 +3,9 @@
   Shell only: network-first for this folder's own files, falling back to the last copy when offline.
   Never caches API responses, Cognito traffic, tokens, résumé (presigned) links, or any URL with a query
   (?code=... on sign-in return).
-  Web Push: shows reminders (payload {title, body?, url, tag}); a tap opens the admin at that url, and
+  Web Push: shows reminders (payload {title, body?, url, tag, count?}); a tap opens the admin at that url, and
   only at a url inside /adminportal/ on this site (anything else just opens the admin home).
+  count (new job applications) sets the red number on the Home Screen icon; 0 clears it.
 */
 const CACHE = 'eaom-admin-shell-v2';
 
@@ -72,12 +73,20 @@ function notificationFrom(payload) {
   return { title: str(p.title) || FALLBACK_TITLE, options };
 }
 
+// Red number on the Home Screen icon (iPhone 16.4+). Only a push that carries a count changes it.
+async function iconBadge(payload) {
+  const n = payload && payload.count;
+  const nav = self.navigator;
+  if (!Number.isInteger(n) || n < 0 || !nav || typeof nav.setAppBadge !== 'function') return;
+  try { if (n > 0) await nav.setAppBadge(n); else await nav.clearAppBadge(); } catch { /* badge is a nicety */ }
+}
+
 self.addEventListener('push', (event) => {
   let payload = null;
   try { payload = event.data ? event.data.json() : null; } catch { payload = null; }
   const { title, options } = notificationFrom(payload);
   // iPhone requires every push to show a notification, so this always shows one.
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(Promise.all([self.registration.showNotification(title, options), iconBadge(payload)]));
 });
 
 self.addEventListener('notificationclick', (event) => {

@@ -31,6 +31,7 @@ export async function render(root, ctx) {
     const r = await api.get(`/admin/applications?view=${view}`);
     items = sortApplications((r && r.items) || []);
     ui.setAppsBadge(r && r.newCount);
+    ui.setIconBadge(r && r.newCount);
     paint();
   }
 

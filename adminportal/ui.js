@@ -325,11 +325,20 @@ export function setAppsBadge(n) {
   });
 }
 
+// Red number on the Home Screen icon = New applications (iPhone 16.4+). Called only with a count the
+// server just gave, so being offline never wipes it. The push alert sets it too (sw.js).
+export function setIconBadge(n) {
+  const nav = globalThis.navigator;
+  if (!Number.isInteger(n) || n < 0 || !nav || typeof nav.setAppBadge !== 'function') return;
+  (n > 0 ? nav.setAppBadge(n) : nav.clearAppBadge()).catch(() => {});
+}
+
 // Fetches the count quietly; any failure (offline, no access) just hides the badge.
 export async function refreshAppsBadge(api) {
   try {
     const r = await api.get('/admin/applications?view=current');
     setAppsBadge(r && r.newCount);
+    setIconBadge(r && r.newCount);
   } catch { setAppsBadge(0); }
 }
 
