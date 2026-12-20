@@ -10,6 +10,6 @@ export const redirectUri = location.origin + '/adminportal/';
 // the part before @, capitalized.
 // To add someone: run  node -e "import('./adminportal/names.js').then(m=>console.log(m.emailKey('THEIR EMAIL')))"
 // and add  'h:xxxxxxxx': 'Dr. Walls'  (Dr. Walls isn't listed yet).
-export const adminNames = { 'h:9a3dd186': 'Dr. Gray' };   // keyed by names.js emailKey(email): no emails in this public file
+export const adminNames = { 'h:9a3dd186': 'Dr. Gray', 'h:baeb5d44': 'Dr. Walls' };   // keyed by names.js emailKey(email): no emails in this public file
 
 export default { apiUrl, authDomain, clientId, redirectUri, adminNames };

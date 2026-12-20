@@ -7,7 +7,7 @@
 import {
   APP_STATUSES, sortApplications, filterApplications, applicationPositions, applicationDate,
   telHref, mailtoHref, experienceText, backgroundCheckText, safeResumeUrl, showsTold, noteAuthor, canChangeNote,
-  APP_STEPS, APP_OUTCOMES, phoneText, noteWhen,
+  APP_STEPS, APP_OUTCOMES, phoneText, noteWhen, markedByText,
 } from '../model.js';
 import { adminNames } from '../config.js';
 
@@ -134,14 +134,18 @@ export async function render(root, ctx) {
     // buttons, Steps and Outcome (one choice across both).
     const radio = (s) => h('label', {}, h('input', { type: 'radio', name: 'appStatus', value: s, checked: s === a.status }), s);
     const nowPill = h('span', { class: 'pill status-now' });
+    const markedBy = h('p', { class: 'soft marked-by' });
     const progress = h('ol', { class: 'progress', 'aria-label': 'How far they got' });
     const statusSeg = h('fieldset', { class: 'field status-field' },
       h('legend', {}, 'Status ', nowPill),
+      markedBy,
       progress,
       h('div', { class: 'status-row' }, h('span', { class: 'status-lab' }, 'Steps'), h('div', { class: 'seg' }, APP_STEPS.map(radio))),
       h('div', { class: 'status-row' }, h('span', { class: 'status-lab' }, 'Outcome'), h('div', { class: 'seg' }, APP_OUTCOMES.map(radio))));
     function paintProgress() {
       nowPill.textContent = a.status;
+      markedBy.textContent = markedByText(a, adminNames);
+      markedBy.hidden = !markedBy.textContent;
       const reached = typeof a.reached === 'number' ? a.reached : 0;
       progress.replaceChildren(...APP_STEPS.map((s, i) => {
         const b = h('button', { type: 'button', class: i < reached ? 'done' : i === reached ? 'done now' : '', 'aria-label': `Set status: ${s}` }, s);

@@ -493,6 +493,12 @@ export function noteAuthor(n, names = {}) {
   const local = String(n.by).split('@')[0];
   return local.charAt(0).toUpperCase() + local.slice(1);
 }
+// "Marked by Dr. Gray · Wed, Dec 16, 7:40 PM"; '' while nobody has set a status.
+export function markedByText(a, names = {}, now = Date.now()) {
+  if (!a || !a.statusBy) return '';
+  const when = noteWhen(a.statusAt, now);
+  return `Marked by ${noteAuthor({ by: a.statusBy }, names)}${when ? ' · ' + when : ''}`;
+}
 // Only the writer may edit or delete a note (the old "earlier notes": anyone). The server checks too.
 export const canChangeNote = (n, me) => !!n && (!n.by || String(n.by).toLowerCase() === String(me || '').toLowerCase());
 

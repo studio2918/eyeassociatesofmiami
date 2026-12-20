@@ -490,6 +490,7 @@ a.row-main { text-decoration: none; color: inherit; }
 .applicant .contact-two .btn { justify-content: center; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
 .group-lab, .status-field > legend { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); margin: 18px 0 8px; }
 .status-now { margin-left: 6px; background: var(--accent-tint); color: var(--accent); text-transform: none; letter-spacing: 0; }
+.marked-by { margin: 0 0 8px; font-size: 14px; }
 .progress { list-style: none; display: flex; margin: 4px 0 12px; padding: 0; }
 .progress li { flex: 1; position: relative; }
 .progress li::after { content: ""; position: absolute; top: 9px; left: calc(50% + 7px); right: calc(-50% + 7px); height: 2px; background: var(--line); }
